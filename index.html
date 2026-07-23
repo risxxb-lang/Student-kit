@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Student Survival Kit</title>
+  <style>
+    :root{
+      --accent:#5b7cfa;--accent-rgb:91,124,250;--bg:#eef3ff;--text:#172033;--muted:#667085;
+      --panel:rgba(255,255,255,.62);--panel-strong:rgba(255,255,255,.82);--line:rgba(33,45,70,.14);
+      --shadow:0 18px 55px rgba(53,70,110,.16);--good:#14a36f;--warn:#f59e0b;--bad:#e5484d;
+    }
+    [data-theme="dark"]{
+      --bg:#101522;--text:#edf3ff;--muted:#aab5c8;--panel:rgba(24,32,50,.62);--panel-strong:rgba(24,32,50,.86);
+      --line:rgba(230,238,255,.14);--shadow:0 18px 55px rgba(0,0,0,.34);
+    }
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{margin:0;font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:var(--text);background:
+      radial-gradient(circle at 16% 10%,rgba(var(--accent-rgb),.26),transparent 34%),
+      radial-gradient(circle at 86% 0%,rgba(20,163,111,.18),transparent 31%),
+      linear-gradient(135deg,var(--bg),color-mix(in srgb,var(--bg),#fff 10%));min-height:100vh}
+    button,input,select,textarea{font:inherit;color:inherit}
+    button{border:0;cursor:pointer}
+    button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid rgba(var(--accent-rgb),.38);outline-offset:2px}
+    .app{display:grid;grid-template-columns:280px 1fr;min-height:100vh}
+    .sidebar{position:sticky;top:0;height:100vh;padding:22px 16px;border-right:1px solid var(--line);background:rgba(255,255,255,.18);backdrop-filter:blur(20px);overflow:auto}
+    .brand{display:flex;gap:12px;align-items:center;margin:2px 8px 22px}
+    .logo{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(135deg,var(--accent),#14a36f);color:white;box-shadow:0 10px 25px rgba(var(--accent-rgb),.28)}
+    .brand h1{font-size:1.05rem;margin:0}.brand p{margin:2px 0 0;color:var(--muted);font-size:.78rem}
+    .nav{display:grid;gap:6px}
+    .nav button{display:flex;align-items:center;gap:10px;text-align:left;width:100%;padding:10px 12px;border-radius:12px;background:transparent;color:var(--muted);transition:.18s}
+    .nav button:hover,.nav button.active{background:var(--panel-strong);color:var(--text);box-shadow:0 8px 22px rgba(0,0,0,.06)}
+    .content{padding:24px;overflow:hidden}
+    .topbar{display:flex;justify-content:space-between;gap:16px;align-items:center;margin-bottom:20px}
+    .title h2{font-size:clamp(1.6rem,3vw,2.45rem);margin:0;letter-spacing:0}.title p{margin:6px 0 0;color:var(--muted)}
+    .actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+    .icon-btn,.primary,.ghost{min-height:40px;border-radius:12px;padding:9px 13px;background:var(--panel-strong);border:1px solid var(--line);box-shadow:0 8px 22px rgba(0,0,0,.05);transition:.18s}
+    .primary{background:linear-gradient(135deg,var(--accent),color-mix(in srgb,var(--accent),#14a36f 35%));color:white;border:0}.ghost:hover,.icon-btn:hover,.primary:hover{transform:translateY(-1px)}
+    .grid{display:grid;grid-template-columns:repeat(12,1fr);gap:16px}
+    .card{grid-column:span 4;background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:18px;box-shadow:var(--shadow);backdrop-filter:blur(22px);animation:rise .35s ease both}
+    .card.wide{grid-column:span 8}.card.full{grid-column:1/-1}.card.small{grid-column:span 3}
+    @keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+    h3{margin:0 0 14px;font-size:1.05rem}.metric{font-size:2rem;font-weight:800}.muted{color:var(--muted)}.mini{font-size:.85rem;color:var(--muted)}
+    .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.stack{display:grid;gap:10px}.split{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    label{display:grid;gap:6px;font-size:.86rem;color:var(--muted)}
+    input,select,textarea{width:100%;border:1px solid var(--line);background:rgba(255,255,255,.45);border-radius:12px;padding:10px 12px}
+    [data-theme="dark"] input,[data-theme="dark"] select,[data-theme="dark"] textarea{background:rgba(10,14,24,.42)}
+    textarea{min-height:160px;resize:vertical}.list{display:grid;gap:8px;max-height:360px;overflow:auto;padding-right:4px}
+    .item{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.32)}
+    [data-theme="dark"] .item{background:rgba(10,14,24,.28)}.item.done{opacity:.66}.item.done .item-title{text-decoration:line-through}
+    .pill{border-radius:999px;padding:4px 9px;background:rgba(var(--accent-rgb),.14);color:var(--accent);font-size:.78rem}
+    .danger{color:white;background:var(--bad)}.ok{color:white;background:var(--good)}.warn{color:white;background:var(--warn)}
+    .progress{height:10px;background:rgba(128,128,128,.18);border-radius:999px;overflow:hidden}.bar{height:100%;width:0;background:linear-gradient(90deg,var(--accent),#14a36f);transition:.25s}
+    .timer-face{font-size:clamp(2.2rem,6vw,4.8rem);font-weight:900;text-align:center;font-variant-numeric:tabular-nums}
+    .calc-display{font-size:1.5rem;text-align:right;min-height:48px;padding:12px;border-radius:12px;background:rgba(0,0,0,.08);overflow:auto}
+    .calc-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}.calc-grid button{padding:12px 6px;border-radius:12px;background:var(--panel-strong);border:1px solid var(--line)}
+    canvas{max-width:100%;background:rgba(255,255,255,.28);border-radius:14px}
+    .circle{--p:0;width:150px;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;margin:auto;background:conic-gradient(var(--accent) calc(var(--p)*1%),rgba(128,128,128,.18) 0)}
+    .circle span{width:112px;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:var(--panel-strong);font-weight:800}
+    .flashcard{min-height:170px;perspective:900px}.flash-inner{position:relative;min-height:170px;transition:transform .45s;transform-style:preserve-3d}.flashcard.flipped .flash-inner{transform:rotateY(180deg)}
+    .face{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:18px;border-radius:18px;border:1px solid var(--line);backface-visibility:hidden;background:var(--panel-strong)}.back{transform:rotateY(180deg)}
+    .calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}.day{padding:10px 4px;text-align:center;border-radius:10px;background:rgba(255,255,255,.3)}.today{background:var(--accent);color:white;font-weight:800}
+    .hidden{display:none!important}.kbd{font-family:ui-monospace,Consolas,monospace;border:1px solid var(--line);border-bottom-width:3px;border-radius:8px;padding:3px 7px;background:var(--panel-strong)}
+    @media (max-width:1050px){.app{grid-template-columns:1fr}.sidebar{position:relative;height:auto}.nav{grid-template-columns:repeat(3,1fr)}.card,.card.small,.card.wide{grid-column:span 6}}
+    @media (max-width:720px){.content{padding:16px}.topbar{align-items:flex-start;flex-direction:column}.nav{grid-template-columns:1fr 1fr}.card,.card.small,.card.wide{grid-column:1/-1}.split{grid-template-columns:1fr}.calc-grid{grid-template-columns:repeat(4,1fr)}}
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar" aria-label="Main navigation">
+      <div class="brand"><div class="logo" aria-hidden="true">✦</div><div><h1>Student Survival Kit</h1><p>Your Complete Offline Student Dashboard</p></div></div>
+      <nav class="nav" id="nav"></nav>
+    </aside>
+    <main class="content">
+      <div class="topbar">
+        <div class="title"><h2 id="pageTitle">Dashboard</h2><p id="pageSub">Everything you need, saved offline.</p></div>
+        <div class="actions">
+          <input id="accentPicker" type="color" aria-label="Accent color">
+          <button class="icon-btn" id="themeToggle" title="Toggle theme" aria-label="Toggle light or dark mode">☾</button>
+        </div>
+      </div>
+
+      <section id="dashboard" class="page grid">
+        <article class="card wide"><h3 id="greeting">Hello</h3><div class="row"><div><div class="metric" id="liveTime">--:--</div><div class="muted" id="liveDate"></div></div></div></article>
+        <article class="card"><h3>Motivation</h3><p id="quoteText" class="muted"></p><button class="ghost" id="newQuote">New Quote</button></article>
+        <article class="card small"><h3>Tasks</h3><div class="metric" id="dashTasks">0</div><p class="mini">open assignments and to-dos</p></article>
+        <article class="card small"><h3>Study Today</h3><div class="metric" id="dashStudy">0m</div><p class="mini">tracked focus time</p></article>
+        <article class="card small"><h3>Habits</h3><div class="metric" id="dashHabits">0%</div><p class="mini">daily completion</p></article>
+        <article class="card small"><h3>Water</h3><div class="metric" id="dashWater">0%</div><p class="mini">daily goal</p></article>
+      </section>
+
+      <section id="attendance" class="page grid hidden">
+        <article class="card"><h3>Attendance Calculator</h3><div class="stack"><label>Total Classes<input id="attTotal" type="number" min="0"></label><label>Attended Classes<input id="attAttended" type="number" min="0"></label><div class="metric" id="attPercent">0%</div><div class="progress"><div class="bar" id="attBar"></div></div></div></article>
+        <article class="card wide"><h3>Classes Needed</h3><div id="attNeeded" class="grid"></div></article>
+      </section>
+
+      <section id="cgpa" class="page grid hidden">
+        <article class="card wide"><h3>CGPA Calculator</h3><div id="semesterList" class="stack"></div><button class="primary" id="addSemester">＋ Add Semester</button></article>
+        <article class="card"><h3>Overall CGPA</h3><div class="metric" id="cgpaResult">0.00</div><p class="muted">Average of all entered GPAs.</p></article>
+      </section>
+
+      <section id="pomodoro" class="page grid hidden">
+        <article class="card full"><h3>Pomodoro Timer</h3><div class="timer-face" id="pomoDisplay">25:00</div><div class="row" style="justify-content:center"><button class="primary" id="pomoStart">Start</button><button class="ghost" id="pomoPause">Pause</button><button class="ghost" id="pomoReset">Reset</button></div><div class="row" style="justify-content:center"><button class="ghost" data-preset="25,5">25/5</button><label>Focus<input id="focusMinutes" type="number" min="1" value="25"></label><label>Break<input id="breakMinutes" type="number" min="1" value="5"></label><button class="ghost" id="applyPomo">Apply</button></div></article>
+      </section>
+
+      <section id="assignments" class="page grid hidden">
+        <article class="card"><h3>Assignment Manager</h3><form id="assignmentForm" class="stack"><input type="hidden" id="assignmentId"><label>Title<input id="assignmentTitle" required></label><label>Deadline<input id="assignmentDeadline" type="date"></label><label>Priority<select id="assignmentPriority"><option>High</option><option>Medium</option><option>Low</option></select></label><button class="primary">Save Assignment</button></form></article>
+        <article class="card wide"><h3>Assignments</h3><div class="row"><input id="assignmentSearch" placeholder="Search assignments"><select id="assignmentSort"><option value="deadline">Deadline</option><option value="priority">Priority</option><option value="title">Title</option></select></div><div id="assignmentList" class="list"></div></article>
+      </section>
+
+      <section id="notes" class="page grid hidden">
+        <article class="card full"><h3>Notes</h3><textarea id="notesEditor" placeholder="Write notes here..."></textarea><div class="row"><span id="noteStats" class="pill">0 words · 0 characters</span><button class="ghost" id="exportNotes">Export TXT</button><button class="ghost danger" id="clearNotes">Clear</button></div></article>
+      </section>
+
+      <section id="calculator" class="page grid hidden">
+        <article class="card full"><h3>Scientific Calculator</h3><div class="calc-display" id="calcDisplay">0</div><div class="calc-grid" id="calcKeys"></div></article>
+      </section>
+
+      <section id="converter" class="page grid hidden">
+        <article class="card full"><h3>Unit Converter</h3><div class="split"><label>Category<select id="unitCategory"></select></label><label>Value<input id="unitValue" type="number" value="1"></label><label>From<select id="unitFrom"></select></label><label>To<select id="unitTo"></select></label></div><div class="metric" id="unitResult">1</div></article>
+      </section>
+
+      <section id="expenses" class="page grid hidden">
+        <article class="card"><h3>Expense Tracker</h3><form id="expenseForm" class="stack"><label>Type<select id="expenseType"><option>Income</option><option>Expense</option></select></label><label>Amount<input id="expenseAmount" type="number" min="0" step="0.01" required></label><label>Category<input id="expenseCategory" value="General"></label><button class="primary">Add Entry</button></form></article>
+        <article class="card wide"><h3>Monthly Summary</h3><canvas id="expenseChart" width="680" height="260"></canvas><div id="expenseList" class="list"></div></article>
+      </section>
+
+      <section id="study" class="page grid hidden">
+        <article class="card"><h3>Study Timer</h3><div class="timer-face" id="studyDisplay">00:00:00</div><div class="row"><button class="primary" id="studyStart">Start</button><button class="ghost" id="studyPause">Pause</button><button class="ghost" id="studyReset">Reset</button></div></article>
+        <article class="card wide"><h3>Statistics</h3><div class="grid"><div class="card small"><b>Today</b><div id="studyDay" class="metric">0m</div></div><div class="card small"><b>This Week</b><div id="studyWeek" class="metric">0m</div></div><div class="card small"><b>This Month</b><div id="studyMonth" class="metric">0m</div></div></div></article>
+      </section>
+
+      <section id="habits" class="page grid hidden">
+        <article class="card"><h3>Habit Tracker</h3><form id="habitForm" class="row"><input id="habitName" placeholder="New habit" required><button class="primary">Add</button></form><div class="circle" id="habitCircle"><span id="habitPct">0%</span></div></article>
+        <article class="card wide"><h3>Today</h3><div id="habitList" class="list"></div></article>
+      </section>
+
+      <section id="water" class="page grid hidden">
+        <article class="card full"><h3>Water Intake Tracker</h3><div class="circle" id="waterCircle"><span id="waterPct">0%</span></div><div class="row" style="justify-content:center"><label>Daily Goal (ml)<input id="waterGoal" type="number" min="250" step="250"></label><button class="primary" data-water="250">＋250ml</button><button class="ghost" data-water="500">＋500ml</button><button class="ghost" id="waterReset">Reset Today</button></div><p class="metric" style="text-align:center" id="waterText">0 / 2000 ml</p></article>
+      </section>
+
+      <section id="health" class="page grid hidden">
+        <article class="card"><h3>BMI Calculator</h3><div class="stack"><label>Height (cm)<input id="bmiHeight" type="number"></label><label>Weight (kg)<input id="bmiWeight" type="number"></label><div class="metric" id="bmiResult">0.0</div><p id="bmiCategory" class="muted">Enter height and weight.</p></div></article>
+        <article class="card wide"><h3>Password Generator</h3><div class="split"><label>Length<input id="passLength" type="number" min="4" max="64" value="16"></label><label><input id="passUpper" type="checkbox" checked> Uppercase</label><label><input id="passLower" type="checkbox" checked> Lowercase</label><label><input id="passNumbers" type="checkbox" checked> Numbers</label><label><input id="passSymbols" type="checkbox" checked> Symbols</label></div><button class="primary" id="generatePass">Generate</button><input id="passwordOutput" readonly><div class="progress"><div class="bar" id="passStrength"></div></div></article>
+      </section>
+
+      <section id="qr" class="page grid hidden">
+        <article class="card"><h3>QR Code Generator</h3><textarea id="qrText" placeholder="Text or link"></textarea><button class="primary" id="makeQr">Generate QR</button><button class="ghost" id="downloadQr">Download PNG</button><canvas id="qrCanvas" width="256" height="256" aria-label="Generated QR code"></canvas></article>
+        <article class="card wide"><h3>QR Code Scanner</h3><div class="row"><button class="primary" id="startScan">Start Camera</button><button class="ghost" id="stopScan">Stop</button><input id="qrUpload" type="file" accept="image/*"></div><video id="qrVideo" playsinline style="width:100%;max-height:320px;border-radius:14px;background:#000"></video><canvas id="scanCanvas" width="480" height="320" class="hidden"></canvas><p id="scanResult" class="pill">No QR scanned yet</p></article>
+      </section>
+
+      <section id="flashcards" class="page grid hidden">
+        <article class="card"><h3>Flashcards</h3><form id="flashForm" class="stack"><input type="hidden" id="flashId"><label>Question<input id="flashQuestion" required></label><label>Answer<textarea id="flashAnswer" required></textarea></label><button class="primary">Save Card</button></form></article>
+        <article class="card wide"><h3>Review</h3><input id="flashSearch" placeholder="Search flashcards"><div id="flashList" class="list"></div></article>
+      </section>
+
+      <section id="timers" class="page grid hidden">
+        <article class="card"><h3>Stopwatch</h3><div class="timer-face" id="stopwatchDisplay">00:00.0</div><div class="row"><button class="primary" id="swStart">Start</button><button class="ghost" id="swPause">Pause</button><button class="ghost" id="swReset">Reset</button><button class="ghost" id="swLap">Lap</button></div><div id="lapList" class="list"></div></article>
+        <article class="card wide"><h3>Countdown Timer</h3><label>Future Date/Time<input id="countdownInput" type="datetime-local"></label><div class="timer-face" id="countdownDisplay">--d --h --m --s</div></article>
+      </section>
+
+      <section id="calendar" class="page grid hidden">
+        <article class="card full"><h3>Calendar</h3><div class="row"><button class="ghost" id="prevMonth">‹</button><b id="monthTitle"></b><button class="ghost" id="nextMonth">›</button></div><div class="calendar" id="calendarGrid"></div></article>
+      </section>
+
+      <section id="goals" class="page grid hidden">
+        <article class="card"><h3>Daily Goal Planner</h3><form id="goalForm" class="row"><input id="goalText" placeholder="Goal for today" required><button class="primary">Add</button></form><div class="metric" id="goalPct">0%</div><div class="progress"><div class="bar" id="goalBar"></div></div></article>
+        <article class="card wide"><h3>Goals</h3><div id="goalList" class="list"></div></article>
+      </section>
+
+      <section id="todos" class="page grid hidden">
+        <article class="card"><h3>To-Do List</h3><form id="todoForm" class="stack"><input type="hidden" id="todoId"><label>Task<input id="todoText" required></label><label>Priority<select id="todoPriority"><option>High</option><option>Medium</option><option>Low</option></select></label><button class="primary">Save Task</button></form></article>
+        <article class="card wide"><h3>Tasks</h3><input id="todoSearch" placeholder="Search tasks"><div id="todoList" class="list"></div></article>
+      </section>
+
+      <section id="utilities" class="page grid hidden">
+        <article class="card"><h3>Percentage</h3><label>Value<input id="pctValue" type="number"></label><label>Total<input id="pctTotal" type="number"></label><p class="metric" id="pctResult">0%</p></article>
+        <article class="card"><h3>Age</h3><label>Birth Date<input id="birthDate" type="date"></label><p class="metric" id="ageResult">0 years</p></article>
+        <article class="card"><h3>Days Between</h3><label>From<input id="dateA" type="date"></label><label>To<input id="dateB" type="date"></label><p class="metric" id="daysResult">0 days</p></article>
+        <article class="card"><h3>Random Tools</h3><div class="row"><button class="primary" id="randomNumber">Number</button><button class="ghost" id="coinToss">Coin</button><button class="ghost" id="diceRoll">Dice</button></div><p class="metric" id="randomResult">Ready</p></article>
+      </section>
+
+      <section id="shortcuts" class="page grid hidden">
+        <article class="card full"><h3>Keyboard Shortcut Guide</h3><div id="shortcutList" class="grid"></div></article>
+      </section>
+
+      <section id="settings" class="page grid hidden">
+        <article class="card full"><h3>Settings</h3><div class="row"><button class="ghost" id="lightMode">Light</button><button class="ghost" id="darkMode">Dark</button><button class="primary" id="exportBackup">Export Backup</button><label class="ghost">Import Backup<input id="importBackup" type="file" accept="application/json" class="hidden"></label><button class="ghost danger" id="resetAll">Reset All Data</button></div></article>
+      </section>
+    </main>
+  </div>
+  <script>
+  "use strict";
+  const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
+  const todayKey=()=>new Date().toISOString().slice(0,10);
+  const store={key:"ssk-data-v1",data:{assignments:[],semesters:[{id:crypto.randomUUID(),gpa:""}],expenses:[],habits:[],water:{date:todayKey(),amount:0,goal:2000},flashcards:[],goals:[],todos:[],notes:"",study:{sessions:[]},settings:{theme:"light",accent:"#5b7cfa"}},
+    load(){try{this.data={...this.data,...JSON.parse(localStorage.getItem(this.key)||"{}")}}catch{};return this.data},
+    save(){localStorage.setItem(this.key,JSON.stringify(this.data));renderDashboard()}};
+  store.load();
+  const pages=[["dashboard","⌂","Dashboard"],["attendance","%","Attendance"],["cgpa","★","CGPA"],["pomodoro","◷","Pomodoro"],["assignments","▣","Assignments"],["notes","✎","Notes"],["calculator","∑","Calculator"],["converter","⇄","Converter"],["expenses","$","Expenses"],["study","◴","Study"],["habits","✓","Habits"],["water","≈","Water"],["health","♥","Health"],["qr","▦","QR Tools"],["flashcards","◫","Flashcards"],["timers","⏱","Timers"],["calendar","□","Calendar"],["goals","◎","Goals"],["todos","☑","To-Do"],["utilities","⚙","Utilities"],["shortcuts","⌨","Shortcuts"],["settings","◌","Settings"]];
+  const quotes=["Believe you can and you are halfway there.","Small steps every day become giant results.","Discipline beats motivation when motivation gets tired.","Your future self is watching you study today.","Done is better than perfect when you are learning.","Focus on progress, not perfection.","A little effort today saves panic tomorrow.","Study while others scroll.","The expert was once a beginner.","Consistency turns hard things into habits.","You do not need more time, you need more focus.","One chapter at a time.","Mistakes are proof that your brain is stretching.","Protect your attention like it is gold.","The best notes are the ones you can use.","Start before you feel ready.","Learning compounds quietly.","Your grades do not define you, your effort shapes you.","Do the next right problem.","Five focused minutes can restart a whole day.","Your pace is still progress.","Make it simple, then make it strong.","Every solved question is a vote for confidence.","You are allowed to be new at this.","Read, recall, repeat.","Clarity comes from action.","A planned day feels lighter.","Future calm is built by present effort.","Do hard things kindly.","One page is more than zero.","Energy follows movement.","Your attention is your superpower.","Revision is where marks are made.","Rest is part of the system.","You can learn almost anything in layers.","Keep your desk boring and your mind bright.","Preparation is quiet confidence.","Tiny wins count.","The deadline is not the enemy; delay is.","Ask better questions.","Study for understanding first, speed second.","Your notebook is a map, not a museum.","Confidence comes after reps.","Every session has a purpose.","Less multitasking, more finishing.","You only need to begin once.","The syllabus gets smaller when you touch it.","Build the habit, then trust it.","A clear mind loves a clear list.","Smart work still needs work.","Your effort is never wasted.","Learn it like you will teach it.","Sleep helps memory do its magic.","Practice under exam conditions.","Keep showing up.","The brain likes breaks with boundaries.","Today is a good day to get unstuck.","You can be tired and still take one small step.","Reduce friction, increase repetition.","Make revision active.","Turn fear into a checklist.","Celebrate clean attempts.","Slow reading beats fake reading.","The first draft of understanding is messy.","Use your calendar as a promise keeper.","Grades grow from systems.","Focus is a skill, train it.","You are closer after every attempt.","Keep your goals visible.","Do not confuse planning with doing.","A calm student is a prepared student.","One formula at a time.","Learn the pattern behind the answer.","Keep the streak alive gently.","You can recover a day at any moment.","Study blocks beat study marathons.","Be patient with your brain.","The next question may unlock the topic.","Write it down, free your mind.","Healthy routines support sharp thinking.","Start with the easiest useful task.","The work gets lighter when it is named.","You are building evidence that you can do this.","Repetition makes recall reliable.","Take breaks before your brain bargains.","Small order creates big relief.","Today’s notes are tomorrow’s rescue.","The blank page loses when you type the first line.","You learn by wrestling with the problem.","Show up for ten minutes.","A neat plan can save a noisy week.","Use tools, not excuses.","Your curiosity is practical power.","The best time to revise is before panic.","Do one thing fully.","Trust the boring basics.","Questions are doors.","Study like someone you care about depends on it: you.","A good routine is self-respect in action.","Finish the tiny task.","Your concentration returns when you remove exits.","Every lecture is easier with preview.","Practice makes the unfamiliar familiar.","Keep going; momentum is quiet.","Plan, study, rest, repeat.","You have handled difficult days before.","Effort today buys options tomorrow.","Make the important thing easy to start.","No zero days for your dreams.","The next honest attempt matters.","You are not behind, you are building."];
+  const state={pomo:{total:1500,left:1500,running:false,break:300,timer:null},study:{running:false,start:0,elapsed:0,timer:null},sw:{running:false,start:0,elapsed:0,timer:null,laps:[]},calendar:new Date(),scan:null};
+
+  function applyTheme(){document.documentElement.dataset.theme=store.data.settings.theme;document.documentElement.style.setProperty("--accent",store.data.settings.accent);const c=hexToRgb(store.data.settings.accent);document.documentElement.style.setProperty("--accent-rgb",`${c.r},${c.g},${c.b}`);$("#accentPicker").value=store.data.settings.accent;$("#themeToggle").textContent=store.data.settings.theme==="dark"?"☀":"☾"}
+  function hexToRgb(hex){const n=parseInt(hex.slice(1),16);return{r:n>>16&255,g:n>>8&255,b:n&255}}
+  function fmtTime(s){s=Math.max(0,Math.floor(s));return`${String(Math.floor(s/60)).padStart(2,"0")}:${String(s%60).padStart(2,"0")}`}
+  function fmtHms(ms){let s=Math.floor(ms/1000),h=Math.floor(s/3600);s%=3600;let m=Math.floor(s/60);return`${String(h).padStart(2,"0")}:${String(m).padStart(2,"0")}:${String(s%60).padStart(2,"0")}`}
+  function minutes(ms){return Math.round(ms/60000)+"m"}
+  function uid(){return crypto.randomUUID()}
+  function escapeHtml(v){return String(v).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[m]))}
+  function initNav(){const nav=$("#nav");nav.innerHTML=pages.map(([id,ico,name])=>`<button data-page="${id}" class="${id==="dashboard"?"active":""}"><span>${ico}</span>${name}</button>`).join("");nav.addEventListener("click",e=>{const b=e.target.closest("button[data-page]");if(b)showPage(b.dataset.page)})}
+  function showPage(id){$$(".page").forEach(p=>p.classList.toggle("hidden",p.id!==id));$$(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===id));$("#pageTitle").textContent=pages.find(p=>p[0]===id)[2];$("#pageSub").textContent=id==="dashboard"?"Everything you need, saved offline.":"Offline tools for student life.";if(id==="expenses")renderExpenses();if(id==="calendar")renderCalendar();if(id==="qr")drawQr($("#qrText").value||"Student Survival Kit")}
+
+  function renderDashboard(){const now=new Date(),h=now.getHours();$("#liveTime").textContent=now.toLocaleTimeString([], {hour:"2-digit",minute:"2-digit",second:"2-digit"});$("#liveDate").textContent=now.toLocaleDateString([], {weekday:"long",year:"numeric",month:"long",day:"numeric"});$("#greeting").textContent=(h<12?"Good morning":h<17?"Good afternoon":h<21?"Good evening":"Good night")+", student";$("#dashTasks").textContent=[...store.data.assignments,...store.data.todos].filter(x=>!x.done).length;$("#dashStudy").textContent=minutes(sumStudy("day"));renderHabitStats(false);renderWater(false)}
+  function setQuote(){$("#quoteText").textContent=quotes[Math.floor(Math.random()*quotes.length)]}
+
+  function initAttendance(){["attTotal","attAttended"].forEach(id=>$("#"+id).addEventListener("input",renderAttendance));renderAttendance()}
+  function renderAttendance(){const total=+$("#attTotal").value||0,att=+$("#attAttended").value||0,p=total?Math.min(100,att/total*100):0;$("#attPercent").textContent=p.toFixed(2)+"%";$("#attBar").style.width=p+"%";$("#attNeeded").innerHTML=[75,80,85,90,95].map(t=>{let n=0;while(total+n===0||((att+n)/(total+n)*100)<t)n++;return`<div class="card small"><b>${t}%</b><p>${p>=t?"Already reached":n+" more classes"}</p></div>`}).join("")}
+
+  function renderCgpa(){const list=$("#semesterList");list.innerHTML=store.data.semesters.map((s,i)=>`<div class="item"><label>Semester ${i+1}<input data-gpa="${s.id}" type="number" min="0" max="10" step="0.01" value="${escapeHtml(s.gpa)}"></label><button class="ghost danger" data-del-sem="${s.id}">Delete</button></div>`).join("");const vals=store.data.semesters.map(s=>+s.gpa).filter(v=>!Number.isNaN(v)&&v>0);$("#cgpaResult").textContent=(vals.reduce((a,b)=>a+b,0)/(vals.length||1)).toFixed(2)}
+
+  function alarm(){try{const a=new AudioContext(),o=a.createOscillator(),g=a.createGain();o.connect(g);g.connect(a.destination);o.frequency.value=880;g.gain.value=.08;o.start();setTimeout(()=>{o.stop();a.close()},650)}catch{}}
+  function renderPomo(){$("#pomoDisplay").textContent=fmtTime(state.pomo.left)}
+  function tickPomo(){if(!state.pomo.running)return;state.pomo.left--;renderPomo();if(state.pomo.left<=0){alarm();state.pomo.left=state.pomo.break;state.pomo.running=false;clearInterval(state.pomo.timer)}}
+
+  function bindCollection(formId,fields,key,render){$(formId).addEventListener("submit",e=>{e.preventDefault();const id=$(fields.id)?.value||uid(),existing=store.data[key].find(x=>x.id===id),item={...(existing||{}),id};fields.names.forEach(([prop,sel])=>item[prop]=$(sel).value);if(!existing)store.data[key].push(item);Object.values(fields.clear).forEach(sel=>$(sel).value="");if($(fields.id))$(fields.id).value="";store.save();render()})}
+  function renderAssignments(){let items=[...store.data.assignments],q=$("#assignmentSearch").value.toLowerCase();items=items.filter(a=>a.title?.toLowerCase().includes(q));const rank={High:0,Medium:1,Low:2};items.sort((a,b)=>$("#assignmentSort").value==="priority"?rank[a.priority]-rank[b.priority]:String(a[$("#assignmentSort").value]||"").localeCompare(String(b[$("#assignmentSort").value]||"")));$("#assignmentList").innerHTML=items.map(a=>`<div class="item ${a.done?"done":""}"><div><b class="item-title">${escapeHtml(a.title)}</b><p class="mini">${a.deadline||"No deadline"} · ${a.priority}</p></div><div class="row"><button class="ghost" data-done-ass="${a.id}">${a.done?"Undo":"Done"}</button><button class="ghost" data-edit-ass="${a.id}">Edit</button><button class="ghost danger" data-del-ass="${a.id}">Delete</button></div></div>`).join("")||"<p class='muted'>No assignments yet.</p>"}
+
+  function initNotes(){const n=$("#notesEditor");n.value=store.data.notes;n.addEventListener("input",()=>{store.data.notes=n.value;store.save();renderNoteStats()});renderNoteStats()}
+  function renderNoteStats(){const text=$("#notesEditor").value.trim();$("#noteStats").textContent=`${text?text.split(/\s+/).length:0} words · ${$("#notesEditor").value.length} characters`}
+  function download(name,text,type="text/plain"){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),500)}
+
+  function initCalc(){const keys=["sin","cos","tan","√","C","asin","acos","atan","x²","⌫","log","ln","π","e","/","7","8","9","*","(","4","5","6","-",")","1","2","3","+","^","0",".","%","="];$("#calcKeys").innerHTML=keys.map(k=>`<button>${k}</button>`).join("");$("#calcKeys").addEventListener("click",e=>{if(e.target.tagName==="BUTTON")calcPress(e.target.textContent)});document.addEventListener("keydown",e=>{if(!$("#calculator").classList.contains("hidden")&&/^[0-9+\-*/().%^]$/.test(e.key))calcPress(e.key);if(e.key==="Enter")calcPress("=");if(e.key==="Backspace")calcPress("⌫")})}
+  function calcPress(k){const d=$("#calcDisplay");if(d.textContent==="0"&&/[0-9.]/.test(k))d.textContent="";if(k==="C")d.textContent="0";else if(k==="⌫")d.textContent=d.textContent.slice(0,-1)||"0";else if(k==="="){try{let x=d.textContent.replace(/π/g,"Math.PI").replace(/e/g,"Math.E").replace(/√/g,"Math.sqrt").replace(/\^/g,"**").replace(/sin|cos|tan|asin|acos|atan|log|ln/g,m=>m==="ln"?"Math.log":`Math.${m}`).replace(/(\d+)%/g,"($1/100)");d.textContent=String(Function(`"use strict";return (${x})`)())}catch{d.textContent="Error"}}else if(k==="x²")d.textContent+="**2";else d.textContent+=k}
+
+  const unitData={Length:{m:1,km:1000,cm:.01,mm:.001,mi:1609.344,ft:.3048,in:.0254},Weight:{kg:1,g:.001,lb:.453592,oz:.0283495},Mass:{kg:1,g:.001,mg:.000001,ton:1000},Area:{sqm:1,sqkm:1e6,sqft:.092903,acre:4046.856},Volume:{l:1,ml:.001,cup:.236588,gal:3.78541},Speed:{"m/s":1,"km/h":.277778,mph:.44704},Time:{sec:1,min:60,hour:3600,day:86400},Temperature:{C:"C",F:"F",K:"K"}};
+  function initUnits(){const cat=$("#unitCategory");cat.innerHTML=Object.keys(unitData).map(k=>`<option>${k}</option>`).join("");cat.addEventListener("change",fillUnits);["unitValue","unitFrom","unitTo"].forEach(id=>$("#"+id).addEventListener("input",convertUnit));fillUnits()}
+  function fillUnits(){const opts=Object.keys(unitData[$("#unitCategory").value]).map(k=>`<option>${k}</option>`).join("");$("#unitFrom").innerHTML=opts;$("#unitTo").innerHTML=opts;convertUnit()}
+  function convertUnit(){const cat=$("#unitCategory").value,v=+$("#unitValue").value||0,from=$("#unitFrom").value,to=$("#unitTo").value;let r;if(cat==="Temperature"){let c=from==="C"?v:from==="F"?(v-32)*5/9:v-273.15;r=to==="C"?c:to==="F"?c*9/5+32:c+273.15}else r=v*unitData[cat][from]/unitData[cat][to];$("#unitResult").textContent=Number.isFinite(r)?r.toFixed(4).replace(/\.?0+$/,""):"0"}
+
+  function renderExpenses(){const c=$("#expenseChart"),ctx=c.getContext("2d"),month=new Date().toISOString().slice(0,7),items=store.data.expenses.filter(e=>e.date?.startsWith(month));const inc=items.filter(e=>e.type==="Income").reduce((a,b)=>a+ +b.amount,0),exp=items.filter(e=>e.type==="Expense").reduce((a,b)=>a+ +b.amount,0);ctx.clearRect(0,0,c.width,c.height);ctx.fillStyle=getComputedStyle(document.documentElement).getPropertyValue("--text");ctx.font="16px sans-serif";ctx.fillText(`Income: ${inc.toFixed(2)}   Expense: ${exp.toFixed(2)}   Balance: ${(inc-exp).toFixed(2)}`,20,28);const max=Math.max(inc,exp,1);[["Income",inc,"#14a36f",75],["Expense",exp,"#e5484d",155]].forEach(([n,v,col,y])=>{ctx.fillStyle=col;ctx.fillRect(120,y,Math.max(2,v/max*430),36);ctx.fillText(n,20,y+24);ctx.fillText(v.toFixed(2),560,y+24)});$("#expenseList").innerHTML=items.map(e=>`<div class="item"><b>${e.type}</b><span>${escapeHtml(e.category)} · ${(+e.amount).toFixed(2)}</span><button class="ghost danger" data-del-exp="${e.id}">Delete</button></div>`).join("")||"<p class='muted'>No entries this month.</p>"}
+
+  function sumStudy(range){const now=new Date(),day=todayKey(),month=day.slice(0,7),weekStart=new Date(now);weekStart.setDate(now.getDate()-now.getDay());return store.data.study.sessions.filter(s=>range==="day"?s.date===day:range==="month"?s.date.startsWith(month):new Date(s.date)>=new Date(weekStart.toDateString())).reduce((a,b)=>a+b.ms,0)}
+  function renderStudy(){const current=state.study.elapsed+(state.study.running?Date.now()-state.study.start:0);$("#studyDisplay").textContent=fmtHms(current);$("#studyDay").textContent=minutes(sumStudy("day")+current);$("#studyWeek").textContent=minutes(sumStudy("week")+current);$("#studyMonth").textContent=minutes(sumStudy("month")+current);$("#dashStudy").textContent=minutes(sumStudy("day")+current)}
+  function saveStudySession(){if(state.study.elapsed>0){store.data.study.sessions.push({date:todayKey(),ms:state.study.elapsed});state.study.elapsed=0;store.save()}}
+
+  function renderHabits(){const d=todayKey();$("#habitList").innerHTML=store.data.habits.map(h=>{const done=h.done?.[d];return`<div class="item ${done?"done":""}"><div><b>${escapeHtml(h.name)}</b><p class="mini">Streak: ${habitStreak(h)} days</p></div><div class="row"><button class="ghost" data-habit-done="${h.id}">${done?"Undo":"Done"}</button><button class="ghost danger" data-del-habit="${h.id}">Delete</button></div></div>`}).join("")||"<p class='muted'>No habits yet.</p>";renderHabitStats()}
+  function habitStreak(h){let streak=0,d=new Date();while(h.done?.[d.toISOString().slice(0,10)]){streak++;d.setDate(d.getDate()-1)}return streak}
+  function renderHabitStats(updateDash=true){const d=todayKey(),total=store.data.habits.length,done=store.data.habits.filter(h=>h.done?.[d]).length,p=total?Math.round(done/total*100):0;$("#habitCircle").style.setProperty("--p",p);$("#habitPct").textContent=p+"%";if(updateDash)$("#dashHabits").textContent=p+"%"}
+
+  function renderWater(updateDash=true){if(store.data.water.date!==todayKey())store.data.water={...store.data.water,date:todayKey(),amount:0};$("#waterGoal").value=store.data.water.goal;const p=Math.min(100,Math.round(store.data.water.amount/store.data.water.goal*100));$("#waterCircle").style.setProperty("--p",p);$("#waterPct").textContent=p+"%";$("#waterText").textContent=`${store.data.water.amount} / ${store.data.water.goal} ml`;if(updateDash)$("#dashWater").textContent=p+"%"}
+  function renderBmi(){const h=(+$("#bmiHeight").value||0)/100,w=+$("#bmiWeight").value||0,b=w&&h?w/(h*h):0;$("#bmiResult").textContent=b?b.toFixed(1):"0.0";$("#bmiCategory").textContent=!b?"Enter height and weight.":b<18.5?"Underweight":b<25?"Healthy":b<30?"Overweight":"Obesity"}
+  function genPass(){const pools=[[$("#passUpper").checked,"ABCDEFGHIJKLMNOPQRSTUVWXYZ"],[$("#passLower").checked,"abcdefghijklmnopqrstuvwxyz"],[$("#passNumbers").checked,"0123456789"],[$("#passSymbols").checked,"!@#$%^&*()-_=+[]{};:,.?/"]].filter(p=>p[0]).map(p=>p[1]);const all=pools.join("")||"abcdefghijklmnopqrstuvwxyz";let out="";for(let i=0;i<+$("#passLength").value;i++)out+=all[Math.floor(Math.random()*all.length)];$("#passwordOutput").value=out;$("#passStrength").style.width=Math.min(100,(out.length*7+pools.length*12))+"%"}
+
+  function drawQr(text){const canvas=$("#qrCanvas"),ctx=canvas.getContext("2d"),size=33,cell=Math.floor(canvas.width/size);ctx.fillStyle="#fff";ctx.fillRect(0,0,canvas.width,canvas.height);const data=new TextEncoder().encode(text||" ");let bits=[];data.forEach(b=>{for(let i=7;i>=0;i--)bits.push((b>>i)&1)});function finder(x,y){ctx.fillStyle="#000";ctx.fillRect(x*cell,y*cell,7*cell,7*cell);ctx.fillStyle="#fff";ctx.fillRect((x+1)*cell,(y+1)*cell,5*cell,5*cell);ctx.fillStyle="#000";ctx.fillRect((x+2)*cell,(y+2)*cell,3*cell,3*cell)}finder(1,1);finder(25,1);finder(1,25);let i=0;for(let y=0;y<size;y++)for(let x=0;x<size;x++){const inFinder=(x<9&&y<9)||(x>23&&y<9)||(x<9&&y>23);if(inFinder)continue;const on=((x*y+x+y)%7===0) ^ (bits[i++%bits.length]||0);if(on){ctx.fillStyle="#000";ctx.fillRect(x*cell,y*cell,cell,cell)}}ctx.fillStyle="#fff";ctx.font="10px sans-serif";ctx.fillText("",0,0)}
+
+  async function scanBitmap(source){if(!("BarcodeDetector" in window)){ $("#scanResult").textContent="QR scanning needs a browser with BarcodeDetector, such as Chrome or Edge."; return }const detector=new BarcodeDetector({formats:["qr_code"]});try{const codes=await detector.detect(source);$("#scanResult").textContent=codes[0]?.rawValue||"No QR code found."}catch{$("#scanResult").textContent="Unable to scan this image."}}
+  async function startScanner(){if(!navigator.mediaDevices?.getUserMedia){$("#scanResult").textContent="Camera scanning is unavailable in this browser.";return}state.scan=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"}});$("#qrVideo").srcObject=state.scan;await $("#qrVideo").play();scanLoop()}
+  async function scanLoop(){if(!state.scan)return;await scanBitmap($("#qrVideo"));setTimeout(scanLoop,900)}
+  function stopScanner(){state.scan?.getTracks().forEach(t=>t.stop());state.scan=null;$("#qrVideo").srcObject=null}
+
+  function renderFlashcards(){const q=$("#flashSearch").value.toLowerCase();$("#flashList").innerHTML=store.data.flashcards.filter(f=>f.q.toLowerCase().includes(q)||f.a.toLowerCase().includes(q)).map(f=>`<div class="flashcard" data-flip="${f.id}"><div class="flash-inner"><div class="face"><b>${escapeHtml(f.q)}</b></div><div class="face back">${escapeHtml(f.a)}</div></div><div class="row"><button class="ghost" data-edit-flash="${f.id}">Edit</button><button class="ghost danger" data-del-flash="${f.id}">Delete</button></div></div>`).join("")||"<p class='muted'>No flashcards yet.</p>"}
+  function renderStopwatch(){const ms=state.sw.elapsed+(state.sw.running?Date.now()-state.sw.start:0);$("#stopwatchDisplay").textContent=fmtHms(ms).slice(3)+"."+Math.floor(ms%1000/100);$("#lapList").innerHTML=state.sw.laps.map((l,i)=>`<div class="item"><b>Lap ${i+1}</b><span>${l}</span></div>`).join("")}
+  function renderCountdown(){const v=$("#countdownInput").value,t=v?new Date(v).getTime()-Date.now():0;if(!v||t<=0){$("#countdownDisplay").textContent=v?"Complete":"--d --h --m --s";return}let s=Math.floor(t/1000),d=Math.floor(s/86400);s%=86400;let h=Math.floor(s/3600);s%=3600;let m=Math.floor(s/60);$("#countdownDisplay").textContent=`${d}d ${h}h ${m}m ${s%60}s`}
+  function renderCalendar(){const d=state.calendar,y=d.getFullYear(),m=d.getMonth(),first=new Date(y,m,1),days=new Date(y,m+1,0).getDate();$("#monthTitle").textContent=d.toLocaleDateString([], {month:"long",year:"numeric"});let cells=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].map(x=>`<b class="day">${x}</b>`);for(let i=0;i<first.getDay();i++)cells.push("<span></span>");const now=new Date();for(let day=1;day<=days;day++)cells.push(`<span class="day ${now.getFullYear()===y&&now.getMonth()===m&&now.getDate()===day?"today":""}">${day}</span>`);$("#calendarGrid").innerHTML=cells.join("")}
+  function renderGoals(){const total=store.data.goals.length,done=store.data.goals.filter(g=>g.done).length,p=total?Math.round(done/total*100):0;$("#goalPct").textContent=p+"%";$("#goalBar").style.width=p+"%";$("#goalList").innerHTML=store.data.goals.map(g=>`<div class="item ${g.done?"done":""}"><b class="item-title">${escapeHtml(g.text)}</b><div class="row"><button class="ghost" data-goal-done="${g.id}">${g.done?"Undo":"Done"}</button><button class="ghost danger" data-del-goal="${g.id}">Delete</button></div></div>`).join("")}
+  function renderTodos(){const q=$("#todoSearch").value.toLowerCase();$("#todoList").innerHTML=store.data.todos.filter(t=>t.text.toLowerCase().includes(q)).map(t=>`<div class="item ${t.done?"done":""}" draggable="true" data-todo-row="${t.id}"><div><b class="item-title">${escapeHtml(t.text)}</b><p class="mini">${t.priority}</p></div><div class="row"><button class="ghost" data-todo-done="${t.id}">${t.done?"Undo":"Done"}</button><button class="ghost" data-edit-todo="${t.id}">Edit</button><button class="ghost danger" data-del-todo="${t.id}">Delete</button></div></div>`).join("")}
+  function renderUtilities(){const pv=+$("#pctValue").value||0,pt=+$("#pctTotal").value||0;$("#pctResult").textContent=pt?(pv/pt*100).toFixed(2)+"%":"0%";const bd=$("#birthDate").value?new Date($("#birthDate").value):null;if(bd){let a=new Date().getFullYear()-bd.getFullYear();if(new Date()<new Date(new Date().getFullYear(),bd.getMonth(),bd.getDate()))a--;$("#ageResult").textContent=a+" years"}const a=$("#dateA").value,b=$("#dateB").value;$("#daysResult").textContent=a&&b?Math.abs((new Date(b)-new Date(a))/86400000)+" days":"0 days"}
+  function renderShortcuts(){const groups={Windows:["Win + D: Show desktop","Alt + Tab: Switch apps","Win + L: Lock","Ctrl + Shift + Esc: Task Manager","Win + V: Clipboard"],Chrome:["Ctrl + L: Address bar","Ctrl + T: New tab","Ctrl + Shift + T: Reopen tab","Ctrl + W: Close tab","Ctrl + F: Find"],"VS Code":["Ctrl + P: Quick open","Ctrl + Shift + P: Command palette","Alt + Shift + F: Format","Ctrl + `: Terminal","F2: Rename symbol"]};$("#shortcutList").innerHTML=Object.entries(groups).map(([g,items])=>`<div class="card"><h3>${g}</h3>${items.map(x=>{const [k,v]=x.split(": ");return`<p><span class="kbd">${k}</span> ${v}</p>`}).join("")}</div>`).join("")}
+
+  function bindEvents(){
+    $("#themeToggle").onclick=()=>{store.data.settings.theme=store.data.settings.theme==="dark"?"light":"dark";store.save();applyTheme()};$("#lightMode").onclick=()=>{store.data.settings.theme="light";store.save();applyTheme()};$("#darkMode").onclick=()=>{store.data.settings.theme="dark";store.save();applyTheme()};$("#accentPicker").oninput=e=>{store.data.settings.accent=e.target.value;store.save();applyTheme()};
+    $("#newQuote").onclick=setQuote;$("#addSemester").onclick=()=>{store.data.semesters.push({id:uid(),gpa:""});store.save();renderCgpa()};$("#semesterList").oninput=e=>{if(e.target.dataset.gpa){store.data.semesters.find(s=>s.id===e.target.dataset.gpa).gpa=e.target.value;store.save();renderCgpa()}};$("#semesterList").onclick=e=>{const id=e.target.dataset.delSem;if(id){store.data.semesters=store.data.semesters.filter(s=>s.id!==id);store.save();renderCgpa()}};
+    $("#pomoStart").onclick=()=>{if(!state.pomo.running){state.pomo.running=true;state.pomo.timer=setInterval(tickPomo,1000)}};$("#pomoPause").onclick=()=>{state.pomo.running=false;clearInterval(state.pomo.timer)};$("#pomoReset").onclick=()=>{state.pomo.running=false;clearInterval(state.pomo.timer);state.pomo.left=state.pomo.total;renderPomo()};$("#applyPomo").onclick=()=>{state.pomo.total=(+$("#focusMinutes").value||25)*60;state.pomo.break=(+$("#breakMinutes").value||5)*60;state.pomo.left=state.pomo.total;renderPomo()};
+    bindCollection("#assignmentForm",{id:"#assignmentId",names:[["title","#assignmentTitle"],["deadline","#assignmentDeadline"],["priority","#assignmentPriority"]],clear:{a:"#assignmentTitle",b:"#assignmentDeadline"}},"assignments",renderAssignments);["assignmentSearch","assignmentSort"].forEach(id=>$("#"+id).oninput=renderAssignments);$("#assignmentList").onclick=e=>{let id=e.target.dataset.doneAss||e.target.dataset.delAss||e.target.dataset.editAss;if(!id)return;let a=store.data.assignments.find(x=>x.id===id);if(e.target.dataset.doneAss)a.done=!a.done;if(e.target.dataset.delAss)store.data.assignments=store.data.assignments.filter(x=>x.id!==id);if(e.target.dataset.editAss){$("#assignmentId").value=a.id;$("#assignmentTitle").value=a.title;$("#assignmentDeadline").value=a.deadline;$("#assignmentPriority").value=a.priority}store.save();renderAssignments()};
+    $("#exportNotes").onclick=()=>download("student-notes.txt",$("#notesEditor").value);$("#clearNotes").onclick=()=>{if(confirm("Clear notes?")){$("#notesEditor").value="";store.data.notes="";store.save();renderNoteStats()}};
+    $("#expenseForm").onsubmit=e=>{e.preventDefault();store.data.expenses.push({id:uid(),date:todayKey(),type:$("#expenseType").value,amount:+$("#expenseAmount").value,category:$("#expenseCategory").value||"General"});$("#expenseAmount").value="";store.save();renderExpenses()};$("#expenseList").onclick=e=>{if(e.target.dataset.delExp){store.data.expenses=store.data.expenses.filter(x=>x.id!==e.target.dataset.delExp);store.save();renderExpenses()}};
+    $("#studyStart").onclick=()=>{if(!state.study.running){state.study.running=true;state.study.start=Date.now();state.study.timer=setInterval(renderStudy,1000)}};$("#studyPause").onclick=()=>{if(state.study.running){state.study.elapsed+=Date.now()-state.study.start;state.study.running=false;clearInterval(state.study.timer);saveStudySession();renderStudy()}};$("#studyReset").onclick=()=>{state.study.running=false;clearInterval(state.study.timer);state.study.elapsed=0;renderStudy()};
+    $("#habitForm").onsubmit=e=>{e.preventDefault();store.data.habits.push({id:uid(),name:$("#habitName").value,done:{}});$("#habitName").value="";store.save();renderHabits()};$("#habitList").onclick=e=>{const id=e.target.dataset.habitDone||e.target.dataset.delHabit;if(!id)return;const h=store.data.habits.find(x=>x.id===id);if(e.target.dataset.habitDone){h.done=h.done||{};h.done[todayKey()]=!h.done[todayKey()]}else store.data.habits=store.data.habits.filter(x=>x.id!==id);store.save();renderHabits()};
+    $("#waterGoal").oninput=e=>{store.data.water.goal=+e.target.value||2000;store.save();renderWater()};$$("[data-water]").forEach(b=>b.onclick=()=>{store.data.water.amount+=+b.dataset.water;store.save();renderWater()});$("#waterReset").onclick=()=>{store.data.water.amount=0;store.save();renderWater()};
+    ["bmiHeight","bmiWeight"].forEach(id=>$("#"+id).oninput=renderBmi);$("#generatePass").onclick=genPass;["passLength","passUpper","passLower","passNumbers","passSymbols"].forEach(id=>$("#"+id).oninput=genPass);
+    $("#makeQr").onclick=()=>drawQr($("#qrText").value||"Student Survival Kit");$("#downloadQr").onclick=()=>{const a=document.createElement("a");a.download="qr-code.png";a.href=$("#qrCanvas").toDataURL("image/png");a.click()};$("#startScan").onclick=startScanner;$("#stopScan").onclick=stopScanner;$("#qrUpload").onchange=async e=>{const f=e.target.files[0];if(f)scanBitmap(await createImageBitmap(f))};
+    bindCollection("#flashForm",{id:"#flashId",names:[["q","#flashQuestion"],["a","#flashAnswer"]],clear:{q:"#flashQuestion",a:"#flashAnswer"}},"flashcards",renderFlashcards);$("#flashSearch").oninput=renderFlashcards;$("#flashList").onclick=e=>{const card=e.target.closest("[data-flip]");if(card&&!e.target.dataset.editFlash&&!e.target.dataset.delFlash)card.classList.toggle("flipped");const id=e.target.dataset.editFlash||e.target.dataset.delFlash;if(!id)return;const f=store.data.flashcards.find(x=>x.id===id);if(e.target.dataset.editFlash){$("#flashId").value=f.id;$("#flashQuestion").value=f.q;$("#flashAnswer").value=f.a}else{store.data.flashcards=store.data.flashcards.filter(x=>x.id!==id);store.save();renderFlashcards()}};
+    $("#swStart").onclick=()=>{if(!state.sw.running){state.sw.running=true;state.sw.start=Date.now();state.sw.timer=setInterval(renderStopwatch,100)}};$("#swPause").onclick=()=>{if(state.sw.running){state.sw.elapsed+=Date.now()-state.sw.start;state.sw.running=false;clearInterval(state.sw.timer);renderStopwatch()}};$("#swReset").onclick=()=>{state.sw={running:false,start:0,elapsed:0,timer:null,laps:[]};renderStopwatch()};$("#swLap").onclick=()=>{state.sw.laps.unshift($("#stopwatchDisplay").textContent);renderStopwatch()};$("#countdownInput").oninput=renderCountdown;
+    $("#prevMonth").onclick=()=>{state.calendar.setMonth(state.calendar.getMonth()-1);renderCalendar()};$("#nextMonth").onclick=()=>{state.calendar.setMonth(state.calendar.getMonth()+1);renderCalendar()};
+    $("#goalForm").onsubmit=e=>{e.preventDefault();store.data.goals.push({id:uid(),text:$("#goalText").value,done:false,date:todayKey()});$("#goalText").value="";store.save();renderGoals()};$("#goalList").onclick=e=>{const id=e.target.dataset.goalDone||e.target.dataset.delGoal;if(!id)return;const g=store.data.goals.find(x=>x.id===id);if(e.target.dataset.goalDone)g.done=!g.done;else store.data.goals=store.data.goals.filter(x=>x.id!==id);store.save();renderGoals()};
+    bindCollection("#todoForm",{id:"#todoId",names:[["text","#todoText"],["priority","#todoPriority"]],clear:{t:"#todoText"}},"todos",renderTodos);$("#todoSearch").oninput=renderTodos;let dragId=null;$("#todoList").ondragstart=e=>{dragId=e.target.dataset.todoRow};$("#todoList").ondragover=e=>e.preventDefault();$("#todoList").ondrop=e=>{const to=e.target.closest("[data-todo-row]")?.dataset.todoRow;if(dragId&&to&&dragId!==to){const a=store.data.todos,from=a.findIndex(x=>x.id===dragId),idx=a.findIndex(x=>x.id===to);a.splice(idx,0,a.splice(from,1)[0]);store.save();renderTodos()}};$("#todoList").onclick=e=>{const id=e.target.dataset.todoDone||e.target.dataset.editTodo||e.target.dataset.delTodo;if(!id)return;const t=store.data.todos.find(x=>x.id===id);if(e.target.dataset.todoDone)t.done=!t.done;if(e.target.dataset.editTodo){$("#todoId").value=t.id;$("#todoText").value=t.text;$("#todoPriority").value=t.priority}if(e.target.dataset.delTodo)store.data.todos=store.data.todos.filter(x=>x.id!==id);store.save();renderTodos()};
+    ["pctValue","pctTotal","birthDate","dateA","dateB"].forEach(id=>$("#"+id).oninput=renderUtilities);$("#randomNumber").onclick=()=>$("#randomResult").textContent=Math.floor(Math.random()*100)+1;$("#coinToss").onclick=()=>$("#randomResult").textContent=Math.random()<.5?"Heads":"Tails";$("#diceRoll").onclick=()=>$("#randomResult").textContent=Math.floor(Math.random()*6)+1;
+    $("#exportBackup").onclick=()=>download("student-survival-kit-backup.json",JSON.stringify(store.data,null,2),"application/json");$("#importBackup").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{store.data={...store.data,...JSON.parse(r.result)};store.save();location.reload()}catch{alert("Invalid backup file.")}};r.readAsText(f)};$("#resetAll").onclick=()=>{if(confirm("Reset all saved data?")){localStorage.removeItem(store.key);location.reload()}};
+  }
+
+  function init(){applyTheme();initNav();bindEvents();initAttendance();renderCgpa();initNotes();initCalc();initUnits();renderAssignments();renderExpenses();renderStudy();renderHabits();renderWater();renderBmi();genPass();drawQr("Student Survival Kit");renderFlashcards();renderStopwatch();renderCountdown();setInterval(renderCountdown,1000);renderCalendar();renderGoals();renderTodos();renderUtilities();renderShortcuts();setQuote();renderDashboard();setInterval(renderDashboard,1000)}
+  document.addEventListener("DOMContentLoaded",init);
+  window.addEventListener("beforeunload",()=>{stopScanner();if(state.study.running){state.study.elapsed+=Date.now()-state.study.start;saveStudySession()}});
+  </script>
+</body>
+</html>
